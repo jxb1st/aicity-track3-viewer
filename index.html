@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI City Challenge 2026 Track 3 — Dataset Viewer</title>
+<style>
+:root {
+  --bg: #0f1419;
+  --panel: #1a2129;
+  --panel2: #131920;
+  --border: #2d3640;
+  --text: #e6e9ed;
+  --muted: #8a949e;
+  --dim: #5c6670;
+  --accent: #4dabf7;
+  --good: #51cf66;
+  --bad: #ff6b6b;
+  --highlight: #ffd43b;
+  --purple: #b197fc;
+  --orange: #ffa94d;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+header {
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+header h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+}
+header .home-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+}
+header .home-link:hover { color: var(--accent); }
+.control { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.control label { color: var(--muted); }
+select, button {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+}
+select:hover, button:hover { border-color: var(--accent); }
+button { cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.spacer { flex: 1; }
+.counter { color: var(--muted); font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px 20px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.video-pane, .qa-pane {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.video-pane { display: flex; flex-direction: column; }
+.video-pane h2 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); margin: 0 0 8px; font-weight: 600;
+}
+.video-pane video {
+  width: 100%; max-height: 56vh; background: #000; border-radius: 4px; display: block;
+}
+.video-meta {
+  display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px;
+  margin-top: 12px; font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px; color: var(--muted);
+}
+.video-meta .label { color: var(--dim); text-transform: uppercase; letter-spacing: 0.4px; }
+.video-meta .val { color: var(--text); word-break: break-all; }
+.source-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 3px;
+  background: rgba(77, 171, 247, 0.15); color: var(--accent);
+  font-weight: 600; font-size: 12px;
+}
+
+.qa-pane { max-height: calc(100vh - 120px); overflow-y: auto; }
+.qa-pane h2 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); margin: 0 0 12px; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.qa-task-counter {
+  font-size: 11px; color: var(--dim); text-transform: none; letter-spacing: 0;
+}
+.task-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+.task-card.t-bcq, .task-card.t-bcq_openended { border-left-color: var(--good); }
+.task-card.t-mcq, .task-card.t-mcq_openended { border-left-color: var(--accent); }
+.task-card.t-open_qa { border-left-color: var(--purple); }
+.task-card.t-scene_description, .task-card.t-video_summarization { border-left-color: var(--orange); }
+.task-card.t-temporal_localization, .task-card.t-temporal_description { border-left-color: var(--highlight); }
+.task-card.t-causal_linkage { border-left-color: #ff8cc8; }
+
+.task-tag {
+  display: inline-block; padding: 1px 7px; border-radius: 3px;
+  background: var(--bg); color: var(--muted);
+  font-family: monospace; font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.3px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+}
+.task-q {
+  color: var(--text); white-space: pre-wrap;
+  font-size: 13.5px; margin: 4px 0 8px;
+}
+.task-a {
+  background: rgba(81, 207, 102, 0.1); border-left: 2px solid var(--good);
+  padding: 4px 10px; border-radius: 0 3px 3px 0; margin: 4px 0;
+  font-size: 13px; color: var(--text); white-space: pre-wrap;
+}
+.task-r {
+  color: var(--muted); font-size: 12px; white-space: pre-wrap;
+  margin: 6px 0 0; padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.25); border-radius: 3px;
+  max-height: 7em; overflow: auto;
+}
+.task-r.expanded { max-height: none; }
+.task-r-toggle {
+  font-size: 11px; color: var(--accent); cursor: pointer;
+  user-select: none; margin: 4px 0 0; display: inline-block;
+}
+.task-r-toggle:hover { text-decoration: underline; }
+.task-r-label {
+  display: block; font-size: 10px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: 0.4px; margin: 8px 0 2px;
+}
+.field-label {
+  display: block; font-size: 10px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: 0.4px; margin: 0 0 2px;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 20px; margin-top: 30px;
+  font-size: 12px; color: var(--muted);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+.stats-panel {
+  grid-column: 1 / -1;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 6px; padding: 16px 20px;
+}
+.stats-panel h2 {
+  margin: 0 0 12px; font-size: 13px; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--muted); font-weight: 600;
+}
+.stats-summary {
+  display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 14px;
+  padding: 10px 14px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; font-size: 12px; color: var(--muted);
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+.stats-summary b { color: var(--text); font-weight: 600; margin-left: 3px; }
+.stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+}
+.stats-grid h3 {
+  margin: 0 0 8px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--muted); font-weight: 600;
+}
+.histogram { display: flex; flex-direction: column; gap: 3px; }
+.hist-row {
+  display: grid; grid-template-columns: 200px 1fr 110px;
+  align-items: center; gap: 12px; font-size: 12px;
+}
+.hist-label { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist-bar {
+  height: 14px; background: rgba(77, 171, 247, 0.12); border-radius: 2px; position: relative;
+}
+.hist-bar::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  background: rgba(77, 171, 247, 0.55); border-radius: 2px;
+  width: var(--w, 0%);
+}
+.hist-num { color: var(--muted); font-family: monospace; text-align: right; font-size: 11px; }
+
+.intro {
+  grid-column: 1 / -1;
+  background: var(--panel); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px; padding: 14px 18px; font-size: 13px;
+  color: var(--muted); line-height: 1.6;
+}
+.intro b { color: var(--text); }
+.intro code {
+  background: var(--bg); padding: 1px 5px;
+  border-radius: 2px; font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+.error-msg {
+  padding: 14px; border-radius: 4px; font-size: 13px;
+  background: rgba(255, 107, 107, 0.1); border: 1px solid var(--bad); color: var(--bad);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AI City Track 3 Viewer</h1>
+  <a class="home-link" href="https://jxb1st.github.io/datasets/">← Datasets</a>
+
+  <div class="control">
+    <label for="source-filter">Source:</label>
+    <select id="source-filter"><option value="">All</option></select>
+  </div>
+
+  <div class="control">
+    <label for="sample-pick">Sample:</label>
+    <select id="sample-pick"></select>
+  </div>
+
+  <button id="btn-prev">‹ Prev</button>
+  <button id="btn-next">Next ›</button>
+
+  <div class="spacer"></div>
+  <span class="counter" id="counter">— / —</span>
+</header>
+
+<main id="main">
+  <div class="intro">
+    <b>AI City Challenge 2026 Track 3 — Anomalous Events in Transportation.</b>
+    44,040 chain-of-thought annotations over 3,670 surveillance videos, drawn from
+    8 source datasets (SO-TAD, TAD-Benchmark, UCF Crime, HTV, TAD, Vad-R1, Barbados, Accident-Bench).
+    Each video has 12 annotated task instances spanning binary verification (bcq), 4-option MCQ,
+    open QA, scene description, video summarization, temporal localization, temporal description,
+    and causal linkage. Annotations follow the <code>tao-vl-reason-v1.0</code> envelope schema.
+    This viewer ships <b>512</b> videos (64 per source) with all 12 task instances each, totalling
+    <b>6,144</b> annotation samples — re-encoded to 480p for in-browser playback. Aggregate stats
+    across the full release are shown at the bottom.
+    Official challenge page:
+    <a href="https://www.aicitychallenge.org/2026-track3/" style="color:var(--accent);">aicitychallenge.org/2026-track3</a>.
+    Annotations on Hugging Face:
+    <a href="https://huggingface.co/datasets/nvidia/PhysicalAI-Traffic-Anomaly-Reasoning" style="color:var(--accent);">nvidia/PhysicalAI-Traffic-Anomaly-Reasoning</a>.
+  </div>
+
+  <section class="video-pane">
+    <h2>Video</h2>
+    <video id="video" controls preload="metadata" playsinline></video>
+    <div class="video-meta" id="video-meta"></div>
+  </section>
+
+  <section class="qa-pane">
+    <h2>Annotations
+      <span class="qa-task-counter" id="qa-task-counter"></span>
+    </h2>
+    <div id="qa-list"></div>
+  </section>
+
+  <section class="stats-panel" id="stats-panel">
+    <h2>Full-dataset statistics (across all 44,040 items)</h2>
+    <div id="stats-content">Loading…</div>
+  </section>
+</main>
+
+<footer>
+  <span>
+    Built with plain HTML + JS. Annotations &copy; 2026 NVIDIA, distributed CC-BY-4.0.
+    Videos retain upstream licenses; subset re-encoded for browser playback only.
+  </span>
+  <span>
+    <a href="https://github.com/jxb1st/aicity-track3-viewer">GitHub</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.aicitychallenge.org/2026-track3/">Track 3</a>
+  </span>
+</footer>
+
+<script>
+(function() {
+  "use strict";
+
+  const TASK_ORDER = [
+    "bcq", "bcq_openended", "mcq", "mcq_openended",
+    "open_qa", "scene_description", "video_summarization",
+    "temporal_localization", "temporal_description", "causal_linkage",
+  ];
+  const TASK_LABELS = {
+    bcq: "BCQ — Binary Yes/No",
+    bcq_openended: "BCQ Open-ended — Yes/No + reasoning",
+    mcq: "MCQ — 4-option multiple choice",
+    mcq_openended: "MCQ Open-ended — letter + explanation",
+    open_qa: "Open QA — free-form question",
+    scene_description: "Scene Description — static",
+    video_summarization: "Video Summary — what happened",
+    temporal_localization: "Temporal Localization — when did the anomaly occur",
+    temporal_description: "Temporal Description — describe the interval",
+    causal_linkage: "Causal Linkage — what caused the anomaly",
+  };
+
+  const state = {
+    samples: [],
+    fullStats: null,
+    sourceFilter: "",
+    idx: 0,
+    error: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function filtered() {
+    if (!state.sourceFilter) return state.samples;
+    return state.samples.filter((s) => s.source === state.sourceFilter);
+  }
+
+  function refreshSamplePick() {
+    const sel = $("sample-pick");
+    sel.innerHTML = "";
+    filtered().forEach((s, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.text = `[${s.source}] ${s.video_id.split("/").pop()}`;
+      sel.appendChild(opt);
+    });
+    state.idx = Math.max(0, Math.min(state.idx, filtered().length - 1));
+    sel.value = state.idx;
+  }
+
+  function refreshSourceFilter() {
+    const sel = $("source-filter");
+    const sources = Array.from(new Set(state.samples.map((s) => s.source)));
+    sources.sort();
+    sources.forEach((src) => {
+      const opt = document.createElement("option");
+      opt.value = src;
+      const n = state.samples.filter((s) => s.source === src).length;
+      opt.text = `${src} (${n})`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function render() {
+    const list = filtered();
+    const total = list.length;
+    if (state.error) {
+      $("main").innerHTML = `<div class="error-msg">${escHtml(state.error)}</div>`;
+      return;
+    }
+    if (total === 0) {
+      $("video").removeAttribute("src");
+      $("video-meta").innerHTML = "";
+      $("qa-list").innerHTML = "<em style='color:var(--muted)'>No samples for this filter.</em>";
+      $("counter").textContent = "0 / 0";
+      return;
+    }
+    state.idx = Math.max(0, Math.min(state.idx, total - 1));
+    const s = list[state.idx];
+
+    $("counter").textContent = `${state.idx + 1} / ${total}`;
+    $("btn-prev").disabled = state.idx <= 0;
+    $("btn-next").disabled = state.idx >= total - 1;
+    $("sample-pick").value = state.idx;
+
+    // Video
+    const v = $("video");
+    v.src = s.video_file;
+    v.load();
+
+    // Video meta
+    $("video-meta").innerHTML =
+      `<span class="label">Source</span><span class="val"><span class="source-badge">${escHtml(s.source)}</span></span>` +
+      `<span class="label">Video ID</span><span class="val">${escHtml(s.video_id)}</span>` +
+      `<span class="label">Items</span><span class="val">${s.items.length} task instances</span>`;
+
+    // QA
+    $("qa-task-counter").textContent = `${s.items.length} items, ${TASK_ORDER.length} task types`;
+    const qaList = $("qa-list");
+    qaList.innerHTML = "";
+    // Group by task in canonical order
+    const byTask = {};
+    s.items.forEach((it) => {
+      (byTask[it.task_type] = byTask[it.task_type] || []).push(it);
+    });
+    TASK_ORDER.forEach((t) => {
+      (byTask[t] || []).forEach((it, k) => {
+        const label = TASK_LABELS[t] || t;
+        const sub = byTask[t].length > 1 ? ` <span style="color:var(--dim)">·#${k + 1}</span>` : "";
+        const card = document.createElement("div");
+        card.className = "task-card t-" + t;
+        card.innerHTML =
+          `<span class="task-tag">${escHtml(t)}</span>${sub}` +
+          `<span class="field-label">${escHtml(label)}</span>` +
+          `<div class="task-q">${escHtml(it.question)}</div>` +
+          `<span class="field-label">Ground-truth answer</span>` +
+          `<div class="task-a">${escHtml(it.gt_answer)}</div>` +
+          (it.gt_reasoning && it.gt_reasoning.length > 0
+            ? `<span class="field-label">Reasoning (chain-of-thought)</span>` +
+              `<div class="task-r">${escHtml(it.gt_reasoning)}</div>` +
+              (it.gt_reasoning.length > 350
+                ? `<span class="task-r-toggle" onclick="this.previousElementSibling.classList.toggle('expanded'); this.textContent = this.previousElementSibling.classList.contains('expanded') ? '▴ collapse' : '▾ expand';">▾ expand</span>`
+                : "")
+            : "");
+        qaList.appendChild(card);
+      });
+    });
+    qaList.scrollTop = 0;
+  }
+
+  function renderStats() {
+    const fs = state.fullStats;
+    if (!fs) {
+      $("stats-content").innerHTML = "<em style='color:var(--muted)'>Stats not loaded.</em>";
+      return;
+    }
+    const root = $("stats-content");
+    const rows = (obj, withVideos) => {
+      const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+      const max = Math.max.apply(null, entries.map((e) => e[1])) || 1;
+      return entries.map(([k, v]) => {
+        const pct = (100 * v) / max;
+        const extra = withVideos && fs.per_source_videos && k in fs.per_source_videos
+          ? ` <span style="color:var(--dim)">(${fs.per_source_videos[k]} videos)</span>` : "";
+        return `<div class="hist-row">
+                  <span class="hist-label">${escHtml(k)}${extra}</span>
+                  <span class="hist-bar" style="--w:${pct.toFixed(1)}%"></span>
+                  <span class="hist-num">${v.toLocaleString()}</span>
+                </div>`;
+      }).join("");
+    };
+
+    root.innerHTML =
+      `<div class="stats-summary">
+         <span>Total <b>${fs.total_unique_videos.toLocaleString()}</b> videos</span>
+         <span>Total <b>${fs.total_items.toLocaleString()}</b> annotation items</span>
+         <span>Sources <b>${Object.keys(fs.per_source_videos).length}</b></span>
+         <span>Task types <b>${fs.task_types.length}</b></span>
+         <span>Subset shown <b>${state.samples.length}</b> videos / <b>${state.samples.reduce((n, s) => n + s.items.length, 0)}</b> items</span>
+       </div>
+       <div class="stats-grid">
+         <div>
+           <h3>Items per source (full dataset)</h3>
+           <div class="histogram">${rows(fs.per_source_items, true)}</div>
+         </div>
+         <div>
+           <h3>Items per task type (full dataset)</h3>
+           <div class="histogram">${rows(fs.per_task_items)}</div>
+         </div>
+       </div>`;
+  }
+
+  async function init() {
+    try {
+      const [samplesRes, statsRes] = await Promise.all([
+        fetch("data/samples.json"),
+        fetch("data/full_stats.json"),
+      ]);
+      if (!samplesRes.ok) throw new Error("Failed to load data/samples.json (HTTP " + samplesRes.status + ")");
+      if (!statsRes.ok) throw new Error("Failed to load data/full_stats.json (HTTP " + statsRes.status + ")");
+      state.samples = await samplesRes.json();
+      state.fullStats = await statsRes.json();
+    } catch (e) {
+      state.error = "Failed to load viewer data: " + (e.message || e) +
+        ". If you opened this file via file://, serve the directory with " +
+        "`python -m http.server` first; browsers block fetch from local files.";
+      render();
+      return;
+    }
+
+    refreshSourceFilter();
+    refreshSamplePick();
+    render();
+    renderStats();
+
+    $("source-filter").addEventListener("change", (e) => {
+      state.sourceFilter = e.target.value;
+      state.idx = 0;
+      refreshSamplePick();
+      render();
+    });
+    $("sample-pick").addEventListener("change", (e) => {
+      state.idx = parseInt(e.target.value, 10) || 0;
+      render();
+    });
+    $("btn-prev").addEventListener("click", () => { state.idx--; render(); });
+    $("btn-next").addEventListener("click", () => { state.idx++; render(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowLeft") { state.idx = Math.max(0, state.idx - 1); render(); }
+      if (e.key === "ArrowRight") { state.idx = Math.min(filtered().length - 1, state.idx + 1); render(); }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

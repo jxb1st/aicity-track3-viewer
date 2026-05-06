@@ -1,0 +1,58 @@
+{
+  "total_unique_videos": 3670,
+  "total_items": 44040,
+  "task_types": [
+    "bcq",
+    "bcq_openended",
+    "mcq",
+    "mcq_openended",
+    "open_qa",
+    "scene_description",
+    "video_summarization",
+    "temporal_localization",
+    "temporal_description",
+    "causal_linkage"
+  ],
+  "per_source_videos": {
+    "so-tad": 2186,
+    "TAD-benchmark": 366,
+    "UCF_Crimes": 334,
+    "HTV": 254,
+    "TAD": 191,
+    "Vad-R1": 131,
+    "barbados_traffic_challenge": 128,
+    "Accident-Bench": 80
+  },
+  "per_source_items": {
+    "so-tad": 26232,
+    "TAD-benchmark": 4392,
+    "UCF_Crimes": 4008,
+    "HTV": 3048,
+    "TAD": 2292,
+    "Vad-R1": 1572,
+    "barbados_traffic_challenge": 1536,
+    "Accident-Bench": 960
+  },
+  "per_task_items": {
+    "bcq": 7340,
+    "bcq_openended": 7340,
+    "mcq": 3670,
+    "mcq_openended": 3670,
+    "open_qa": 3670,
+    "scene_description": 3670,
+    "video_summarization": 3670,
+    "temporal_localization": 3670,
+    "temporal_description": 3670,
+    "causal_linkage": 3670
+  },
+  "subset_per_source": {
+    "so-tad": 64,
+    "TAD-benchmark": 64,
+    "UCF_Crimes": 64,
+    "HTV": 64,
+    "TAD": 64,
+    "Vad-R1": 64,
+    "barbados_traffic_challenge": 64,
+    "Accident-Bench": 64
+  }
+}

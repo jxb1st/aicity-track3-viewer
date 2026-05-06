@@ -1,0 +1,7 @@
+# Local development
+__pycache__/
+*.pyc
+.DS_Store
+
+# Encoder temp files
+videos/_tmp_*.mp4
